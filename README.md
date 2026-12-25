@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Sony INZONE Buds | USB 동글 HID, 좌·우·케이스 | 확인 |
 | Logitech 마우스·키보드·헤드셋 등 | LIGHTSPEED/Unifying 수신기의 HID++ | G502 X만 확인 |
-| Flydigi Vader 4 Pro 등 | D 모드(`04B4:2412`) HID, 20% 단위 | 실제 장치에서 잔량 표시 확인 |
+| Flydigi Vader 4 Pro 등 | X 모드는 Space Station 4 서비스, D 모드(`04B4:2412`)는 HID, 20% 단위 | Vader 4 Pro 확인 |
 | SteelSeries Arctis, HyperX Cloud, Corsair, Logitech G·ASTRO, Audeze, Jabra, Sennheiser/EPOS 등 무선 헤드셋 | [HeadsetControl](https://github.com/Sapd/HeadsetControl) 4.4.0 동봉, [지원 기종](https://github.com/Sapd/HeadsetControl/tree/4.4.0#supported-devices) | 미확인 |
 | Razer, SteelSeries, HyperX, ASUS ROG, Pulsar, VXE/ATK, LAMZU, VGN, Glorious, Attack Shark, G-Wolves, MSI, Cooler Master 등 무선 마우스 | 2.4GHz 수신기 HID, [기종 목록](src/main/providers/wireless-models.js) | 미확인 |
 | 표준 HID 배터리 항목을 제공하는 마우스·키보드·패드 | HID 배터리 usage | 미확인 |
@@ -21,7 +21,9 @@
 
 ### Flydigi 컨트롤러
 
-X 모드(XInput)에서는 컨트롤러가 유선 Xbox 360 패드로 위장해 항상 가득 찬 배터리를 보고합니다. 잘못된 값을 표시하지 않도록 이 모드에서는 잔량을 비워 둡니다. 패드의 `FN`과 `A` 버튼을 함께 3초쯤 눌러 D 모드로 바꾸면 잔량을 읽습니다(`FN+X`는 X 모드). D 모드에서는 XInput만 지원하는 게임이 패드를 인식하지 못할 수 있습니다.
+평소 쓰는 X 모드(XInput)에서 잔량을 보려면 **Flydigi Space Station 4**가 설치되어 있어야 합니다. 이 모드의 컨트롤러는 유선 Xbox 360 패드로 위장해 Windows에 항상 가득 찬 배터리를 보고하므로, 대신 Space Station 4의 백그라운드 서비스에서 장치 목록만 읽습니다. 서비스는 한 번에 한 프로그램만 받아서 Space Station 창이 열려 있는 동안에는 잔량이 표시되지 않을 수 있습니다. 창을 종료해도 서비스는 계속 실행됩니다. Space Station 3에서는 읽을 수 없습니다.
+
+Space Station 4 없이 보려면 패드의 `FN`과 `A` 버튼을 함께 3초쯤 눌러 D 모드로 바꿉니다(`FN+X`는 X 모드). D 모드에서는 XInput만 지원하는 게임이 패드를 인식하지 못할 수 있습니다. 두 방식 모두 20% 단위이며 충전 중에는 잔량 대신 충전 상태만 알 수 있습니다.
 
 ## 표시 항목 선택
 
@@ -125,6 +127,7 @@ src/main/providers/index.js      장치 공급자 목록
 src/main/providers/inzone.js     INZONE Buds HID 프로토콜
 src/main/providers/logitech.js   Logitech 수신기/HID++ 프로토콜
 src/main/providers/flydigi.js    Flydigi D 모드 HID 프로토콜
+src/main/providers/flydigi-station.js  Flydigi X 모드(Space Station 4 서비스)
 src/main/providers/windows.js    Bluetooth 배터리와 XInput
 src/main/providers/home-assistant.js
 src/renderer/                    오버레이 UI

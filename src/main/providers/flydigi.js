@@ -2,8 +2,11 @@
 
 const HID = require('node-hid');
 const { exchange, pad } = require('../hid/exchange');
+const { readStation } = require('./flydigi-station');
 
 const INFO_COMMAND = 0xec;
+const GAMEPAD = 1; // Space Station device category
+const BLUETOOTH = 3; // Space Station connection type
 const models = {
   19: 'Apex 2', 20: 'Vader 2', 21: 'Vader 2', 22: 'Vader 2 Pro', 23: 'Vader 2', 24: 'Apex 3', 26: 'Apex 3',
   28: 'Vader 3', 29: 'Apex 3', 80: 'Vader 3 Pro', 81: 'Vader 3 Pro', 84: 'Apex 4', 85: 'Vader 4 Pro',
@@ -26,7 +29,18 @@ function parseInfo(frame) {
   return { name: model ? `Flydigi ${model}` : 'Flydigi 컨트롤러', ...parseBattery(frame[11]), approximate: true };
 }
 
-async function readFlydigi(devices = HID.devices(), ask = exchange) {
+// Space Station uses the same steps, but its 0 means that the level is not known yet.
+function fromStation({ type, connected, battery }) {
+  const model = models[type];
+  const { level, charging } = battery >= 1 && battery <= 6 ? parseBattery(battery) : { level: null, charging: false };
+  return {
+    name: model ? `Flydigi ${model}` : 'Flydigi 컨트롤러', genericName: !model, approximate: true, online: connected,
+    level: connected ? level : null, charging: connected && charging,
+    ...(!connected ? { status: '연결 끊김' } : level === null && !charging && { status: '잔량 확인 중' })
+  };
+}
+
+async function readFlydigi(devices = HID.devices(), ask = exchange, station = readStation) {
   const base = { id: 'flydigi', kind: 'gamepad', updatedAt: new Date().toISOString() };
   const channel = devices.find((device) => device.vendorId === 0x04b4 && device.productId === 0x2412 &&
     device.usagePage === 0xffa0 && device.path);
@@ -38,10 +52,19 @@ async function readFlydigi(devices = HID.devices(), ask = exchange) {
       return [{ ...base, name: 'Flydigi 컨트롤러', genericName: true, level: null, online: false, status: '컨트롤러 응답 없음' }];
     }
   }
-  // In XInput mode Windows only sees an emulated wired Xbox 360 pad with a constant "full" battery.
+  // In XInput mode Windows only sees an emulated wired Xbox 360 pad with a constant "full" battery,
+  // so ask the service of Space Station 4 instead.
   if (devices.some((device) => device.vendorId === 0x045e && device.productId === 0x028e && /flydigi/i.test(device.product))) {
-    return [{ ...base, name: 'Flydigi 컨트롤러', genericName: true, level: null, online: true,
-      status: '패드의 FN+A 3초 → 잔량 표시' }];
+    let status = 'Space Station 창을 닫으면 표시';
+    try {
+      const pads = (await station()).filter((device) => device.category === GAMEPAD && device.connection !== BLUETOOTH);
+      const found = pads.find((device) => device.connected) || pads[0];
+      if (found) return [{ ...base, ...fromStation(found) }];
+      status = 'Space Station에서 패드를 찾지 못함';
+    } catch (error) {
+      if (error.code === 'ENOENT') status = 'Space Station 4 설치 또는 FN+A 3초';
+    }
+    return [{ ...base, name: 'Flydigi 컨트롤러', genericName: true, level: null, online: true, status }];
   }
   return [];
 }

@@ -2,9 +2,11 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const net = require('node:net');
 const { applyScan, visibleItems } = require('../src/main/devices');
 const { scanDevices } = require('../src/main/providers');
 const { readFlydigi, parseInfo } = require('../src/main/providers/flydigi');
+const { readStation, parseDevices } = require('../src/main/providers/flydigi-station');
 const { bluetoothDevices, xinputDevice } = require('../src/main/providers/windows');
 const { receiverChannels, deviceKind } = require('../src/main/providers/logitech');
 
@@ -79,7 +81,8 @@ test('Flydigi D-input info reply identifies Vader 4 Pro and its battery step', a
 
 test('Flydigi X-input mode never shows the emulated full battery and keeps the learned name', async () => {
   const pad = { vendorId: 0x045e, productId: 0x028e, product: 'Controller (Flydigi VADER3)' };
-  const devices = await readFlydigi([pad]);
+  const missing = async () => { throw Object.assign(new Error('x'), { code: 'ENOENT' }); };
+  const devices = await readFlydigi([pad], undefined, missing);
   assert.equal(devices[0].level, null);
   assert.deepEqual(await readFlydigi([{ ...pad, product: 'Controller (XBOX 360 For Windows)' }]), []);
   const display = newDisplay();
@@ -87,6 +90,50 @@ test('Flydigi X-input mode never shows the emulated full battery and keeps the l
   const items = new Map();
   applyScan(items, display, [{ provider: 'flydigi', devices }]);
   assert.equal(items.get('flydigi').name, 'Flydigi Vader 4 Pro');
+});
+
+test('Flydigi X-input mode reads the battery step from Space Station 4', async () => {
+  // Shape of a real Vader 4 Pro reply (step 4); firmware entries and the unique id are left out.
+  const reply = (connected, battery) => {
+    const name = Buffer.from('Controller (Flydigi VADER3)');
+    const device = Buffer.concat([Buffer.from([0x0a, name.length]), name,
+      Buffer.from([0x10, 1, 0x18, 2, 0x22, 2, 0x66, 0x34, 0x28, 91, 0x40, connected, 0x48, battery, 0x58, 0xde, 0x08, 0x60, 0x8e, 0x05])]);
+    return Buffer.concat([Buffer.from([0x08, 0x81, 0x20, 0x10, 1, 0x2a, device.length + 2, 0x0a, device.length]), device]);
+  };
+  const pad = { vendorId: 0x045e, productId: 0x028e, product: 'Controller (Flydigi VADER3)' };
+  const read = async (...state) => (await readFlydigi([pad], undefined, async () => parseDevices(reply(...state))))[0];
+  const device = await read(1, 4);
+  assert.deepEqual([device.id, device.name, device.level, device.online, device.charging],
+    ['flydigi', 'Flydigi Vader 4 Pro', 80, true, false]);
+  assert.deepEqual([(await read(1, 6)).level, (await read(1, 6)).charging], [null, true]);
+  assert.equal((await read(1, 0)).level, null);
+  assert.deepEqual([(await read(0, 4)).online, (await read(0, 4)).level], [false, null]);
+  assert.equal(parseDevices(Buffer.from([0x08, 1])), null);
+  assert.throws(() => parseDevices(reply(1, 4).subarray(0, 20)));
+
+  // A reply may arrive in pieces and after an unrelated message.
+  const frame = (message) => {
+    const head = Buffer.from('FDG_PROTOCOL\n\0\0\0\0');
+    head.writeInt32LE(message.length, 13);
+    return Buffer.concat([head, message]);
+  };
+  const path = `\\\\.\\pipe\\zeno-test-${process.pid}`;
+  const server = net.createServer((socket) => {
+    socket.on('error', () => {});
+    socket.once('data', (request) => {
+      assert.equal(request.toString('hex'), '4644475f50524f544f434f4c0a050000000881201a00');
+      const bytes = Buffer.concat([frame(Buffer.from([0x08, 1])), frame(reply(1, 3))]);
+      socket.write(bytes.subarray(0, 40));
+      setTimeout(() => socket.write(bytes.subarray(40)), 20);
+    });
+  });
+  await new Promise((resolve) => server.listen(path, resolve));
+  try {
+    assert.equal((await readStation(path))[0].battery, 3);
+  } finally {
+    server.close();
+  }
+  await assert.rejects(readStation(`${path}-none`), { code: 'ENOENT' });
 });
 
 test('Bluetooth battery nodes are joined to their device by address', () => {

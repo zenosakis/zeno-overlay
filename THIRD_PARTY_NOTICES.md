@@ -10,6 +10,7 @@ Protocol references and inspiration:
 - SDL Flydigi HIDAPI driver, zlib License: https://github.com/libsdl-org/SDL/blob/main/src/joystick/hidapi/SDL_hidapi_flydigi.c
 - Flydigi protocol notes, MIT License: https://github.com/Jackwmtr/flydigi-apex4-linux
 - Flydigi protocol notes, MIT License: https://github.com/uiltonlopes/flydigi-space-station-mac
+- Flydigi Space Station 4 service protocol notes, MIT License: https://github.com/wutong233/flydigi-battery
 - Cheddar, MIT License, © 2026 Wachitugo (wireless mouse receiver protocols and model ids): https://github.com/Wachitugo/cheddar
 - Linux hid-playstation driver (report layout only): https://github.com/torvalds/linux/blob/master/drivers/hid/hid-playstation.c
 
