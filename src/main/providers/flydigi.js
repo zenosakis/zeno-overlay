@@ -41,7 +41,7 @@ async function readFlydigi(devices = HID.devices(), ask = exchange) {
   // In XInput mode Windows only sees an emulated wired Xbox 360 pad with a constant "full" battery.
   if (devices.some((device) => device.vendorId === 0x045e && device.productId === 0x028e && /flydigi/i.test(device.product))) {
     return [{ ...base, name: 'Flydigi 컨트롤러', genericName: true, level: null, online: true,
-      status: 'X 모드는 잔량 미제공 · FN+A로 전환' }];
+      status: '패드의 FN+A 3초 → 잔량 표시' }];
   }
   return [];
 }

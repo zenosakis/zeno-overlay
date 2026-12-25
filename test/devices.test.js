@@ -25,13 +25,18 @@ test('new devices are added once they answer and follow the auto-add choice', ()
   assert.equal(visibleItems(items, display).length, 2);
 });
 
-test('a missing device keeps its last level, goes offline and can be hidden', () => {
+test('a sleeping device keeps its last level but a disconnected one clears it', () => {
   const items = new Map();
   const display = newDisplay();
   applyScan(items, display, [{ provider: 'a', devices: [mouse] }]);
+  const silent = { ...mouse, level: null, online: false };
+  applyScan(items, display, [{ provider: 'a', devices: [{ ...silent, asleep: true }] }]);
+  assert.deepEqual([items.get('mouse').online, items.get('mouse').level], [false, 70]);
+  applyScan(items, display, [{ provider: 'a', devices: [silent] }]);
+  assert.equal(items.get('mouse').level, null);
+  applyScan(items, display, [{ provider: 'a', devices: [mouse] }]);
   applyScan(items, display, [{ provider: 'a', devices: [] }]);
-  assert.equal(items.get('mouse').online, false);
-  assert.equal(items.get('mouse').level, 70);
+  assert.deepEqual([items.get('mouse').online, items.get('mouse').level], [false, null]);
   display.hideOffline = true;
   assert.equal(visibleItems(items, display).length, 0);
 });

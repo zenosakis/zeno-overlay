@@ -207,7 +207,8 @@ async function readDevice(channels, paired) {
     return { ...base, ...reading, online: true, updatedAt: new Date().toISOString() };
   } catch (error) {
     routeCache.delete(key);
-    return { ...base, level: null, online: false, status: /^timeout/.test(error.message) ? '응답 없음' : error.message };
+    const asleep = /^timeout/.test(error.message);
+    return { ...base, level: null, online: false, asleep, status: asleep ? '응답 없음' : error.message };
   }
 }
 

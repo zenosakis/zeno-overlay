@@ -4,11 +4,11 @@ function isVisible(display, id) {
   return display.items[id] !== false;
 }
 
-function offline(id, known, previous, status) {
-  const split = known.kind === 'earbuds';
+// Only a sleeping device keeps its last level; a disconnected one would show a stale value.
+function offline(id, known, previous, status, asleep = false) {
   return {
     ...known, id, online: false, charging: false, status,
-    level: split ? null : previous?.level ?? null,
+    level: asleep ? previous?.level ?? null : null,
     updatedAt: previous?.updatedAt ?? null
   };
 }
@@ -19,7 +19,7 @@ function applyScan(items, display, results) {
   let changed = false;
   for (const { provider, devices } of results) {
     const seen = new Set();
-    for (const { genericName, present, ...device } of devices) {
+    for (const { genericName, present, asleep, ...device } of devices) {
       let known = display.devices[device.id];
       // A stale pairing slot is not a connected device, so wait until it answers once.
       if (!known && !device.online && !present) continue;
@@ -34,7 +34,7 @@ function applyScan(items, display, results) {
       seen.add(device.id);
       items.set(device.id, device.online
         ? { ...device, provider, name: known.name }
-        : offline(device.id, known, items.get(device.id), device.status || '연결 끊김'));
+        : offline(device.id, known, items.get(device.id), device.status || '연결 끊김', asleep));
     }
     for (const [id, known] of Object.entries(display.devices)) {
       if (known.provider === provider && !seen.has(id)) items.set(id, offline(id, known, items.get(id), '연결 끊김'));
