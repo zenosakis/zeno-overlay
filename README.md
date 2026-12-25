@@ -9,11 +9,15 @@
 | Sony INZONE Buds | USB 동글 HID, 좌·우·케이스 | 확인 |
 | Logitech 마우스·키보드·헤드셋 등 | LIGHTSPEED/Unifying 수신기의 HID++ | G502 X만 확인 |
 | Flydigi Vader 4 Pro 등 | D 모드(`04B4:2412`) HID, 20% 단위 | 실제 장치에서 잔량 표시 확인 |
+| SteelSeries Arctis, HyperX Cloud, Corsair, Logitech G·ASTRO, Audeze, Jabra, Sennheiser/EPOS 등 무선 헤드셋 | [HeadsetControl](https://github.com/Sapd/HeadsetControl) 4.4.0 동봉, [지원 기종](https://github.com/Sapd/HeadsetControl/tree/4.4.0#supported-devices) | 미확인 |
+| Razer, SteelSeries, HyperX, ASUS ROG, Pulsar, VXE/ATK, LAMZU, VGN, Glorious, Attack Shark, G-Wolves, MSI, Cooler Master 등 무선 마우스 | 2.4GHz 수신기 HID, [기종 목록](src/main/providers/wireless-models.js) | 미확인 |
+| 표준 HID 배터리 항목을 제공하는 마우스·키보드·패드 | HID 배터리 usage | 미확인 |
+| DualSense, DualShock 4 | USB HID, 10% 단위. Bluetooth에서는 다른 앱이 전체 보고서를 켠 경우에만 | 미확인 |
 | Bluetooth 이어폰·헤드셋·마우스·키보드·패드 | Windows가 보고하는 배터리 | 미확인 |
 | Xbox 무선 컨트롤러 | XInput, 4단계 | 미확인 |
 | Home Assistant | 선택한 엔티티의 실시간 상태 | 확인 |
 
-장치가 배터리 잔량을 Windows나 위 프로토콜로 알려주지 않으면 찾을 수 없습니다. 이런 장치는 전용 공급자를 추가해야 합니다.
+2.4GHz 수신기에는 공통 배터리 규격이 없어 위 목록에 있는 기종만 찾을 수 있습니다. 목록에 없는 기종은 전용 공급자를 추가해야 합니다. `미확인`은 공개된 프로토콜 자료로 구현했지만 실제 장치로 시험하지 않았다는 뜻입니다. 모든 공급자는 배터리 조회 명령만 보내며 장치 설정은 바꾸지 않습니다.
 
 ### Flydigi 컨트롤러
 
@@ -35,6 +39,7 @@ INZONE Buds는 `VID 054C / PID 0EC2`, Logitech은 `VID 046D / PID C547` 수신�
 
 ```powershell
 npm install
+npm run tools   # 무선 헤드셋용 HeadsetControl 다운로드(체크섬 검증)
 npm start
 ```
 
