@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Zeno Overlay 설정</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div><span class="eyebrow">ZENO OVERLAY</span><h1>설정</h1></div>
+      <button id="close" class="icon-button" title="닫기">×</button>
+    </header>
+
+    <nav role="tablist">
+      <button role="tab" data-tab="display">표시 항목</button>
+      <button role="tab" data-tab="home">Home Assistant</button>
+    </nav>
+
+    <div data-panel="display">
+      <section class="entity-section">
+        <div class="entity-toolbar">
+          <div><h2>오버레이에 표시할 항목</h2><p>체크를 바꾸면 오버레이에 바로 반영됩니다.</p></div>
+          <button id="rescan" class="primary">장치 다시 찾기</button>
+        </div>
+        <div id="display-list" class="display-list"></div>
+      </section>
+      <section class="options">
+        <label><input id="auto-add" type="checkbox"><span>새로 찾은 장치를 자동으로 표시</span></label>
+        <label><input id="hide-offline" type="checkbox"><span>연결이 끊긴 장치 숨기기</span></label>
+      </section>
+    </div>
+
+    <div data-panel="home">
+
+    <section class="connection-card">
+      <label>Home Assistant 주소
+        <input id="ha-url" type="url" placeholder="http://homeassistant.local:8123" spellcheck="false">
+      </label>
+      <label>장기 액세스 토큰
+        <input id="ha-token" type="password" placeholder="Home Assistant 프로필에서 발급한 토큰" autocomplete="off">
+      </label>
+      <button id="connect" class="primary">연결하고 엔티티 불러오기</button>
+      <p class="help">대시보드 주소를 입력해도 서버 주소만 자동으로 사용합니다. 토큰은 이 PC의 설정 파일에만 저장됩니다.</p>
+      <div id="status" class="status" aria-live="polite"></div>
+    </section>
+
+    <section class="entity-section">
+      <div class="entity-toolbar">
+        <div><h2>표시할 정보 선택</h2><p id="entity-count">먼저 Home Assistant에 연결하세요.</p></div>
+        <div class="filters">
+          <select id="domain-filter" aria-label="도메인 필터"><option value="">모든 종류</option></select>
+          <input id="search" type="search" placeholder="이름 또는 entity_id 검색">
+        </div>
+      </div>
+      <div id="entity-list" class="entity-list">
+        <div class="empty">연결하면 선택 가능한 센서와 엔티티가 여기에 표시됩니다.</div>
+      </div>
+    </section>
+
+    <footer>
+      <span id="selected-count">선택 0개</span>
+      <div><button id="cancel">취소</button><button id="save" class="primary">선택 저장</button></div>
+    </footer>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

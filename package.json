@@ -1,0 +1,51 @@
+{
+  "name": "zeno-overlay",
+  "version": "0.2.0",
+  "description": "Windows overlay for peripheral batteries and Home Assistant entities",
+  "author": "Zeno Overlay contributors",
+  "main": "src/main/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\" && electron test/tray-check.js && electron test/unlock-layout.js",
+    "predist": "node release.js prepare",
+    "dist": "electron-builder --win nsis",
+    "postdist": "node release.js publish"
+  },
+  "dependencies": {
+    "koffi": "^2.16.4",
+    "node-hid": "^3.1.2",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "electron": "^45.2.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "dev.zeno.overlay",
+    "productName": "Zeno Overlay",
+    "asar": false,
+    "extraResources": [
+      {
+        "from": "out/update-public.pem",
+        "to": "update-public.pem"
+      }
+    ],
+    "npmRebuild": false,
+    "files": [
+      "src/**/*",
+      "package.json",
+      "README.md",
+      "THIRD_PARTY_NOTICES.md"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

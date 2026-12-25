@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+  <title>오버레이 잠금 해제</title>
+  <style>
+    body { margin: 0; overflow: hidden; }
+    button { position: absolute; top: 0; left: 0; display: grid; place-items: center;
+      width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px;
+      cursor: pointer; color: #79f2c0; background: #101724; }
+    button:hover { color: #101724; background: #79f2c0; }
+    svg { display: block; }
+  </style>
+</head>
+<body>
+  <button title="오버레이 표시 및 잠금 해제 (Ctrl+Shift+O)" aria-label="오버레이 잠금 해제">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+      <path fill-rule="evenodd" d="M5 7V5a4 4 0 0 1 8 0v2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z
+        M7 7V5a2 2 0 0 1 4 0v2Z
+        M8 11a1 1 0 0 1 2 0v2a1 1 0 0 1-2 0Z"/>
+    </svg>
+  </button>
+</body>
+</html>

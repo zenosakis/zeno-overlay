@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Zeno Overlay</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <span class="grip" data-corner="nw"></span>
+    <span class="grip" data-corner="ne"></span>
+    <span class="grip" data-corner="sw"></span>
+    <span class="grip" data-corner="se"></span>
+    <header class="topbar">
+      <div class="brand"><span class="mark">Z</span><span>ZENO</span></div>
+      <div class="actions">
+        <button id="refresh" title="새로고침">↻</button>
+        <button id="settings" title="오버레이 설정">⋯</button>
+        <button id="view-mode" title="다음 표시 모드">☰</button>
+        <button id="lock" title="클릭 통과로 잠그기" aria-label="잠그기"></button>
+      </div>
+    </header>
+    <section id="summary" class="summary-strip">
+      <div id="battery-summary" class="battery-summary"></div>
+      <div class="actions">
+        <button id="summary-mode" title="다음 표시 모드">☰</button>
+        <button id="summary-lock" title="클릭 통과로 잠그기" aria-label="잠그기"></button>
+      </div>
+    </section>
+    <section id="summary-home" class="summary-home"></section>
+    <section id="notice" class="notice hidden"></section>
+    <section id="quick-settings" class="quick-settings hidden">
+      <div class="settings-title"><span>OVERLAY SETTINGS</span><strong id="opacity-value">96%</strong></div>
+      <label class="opacity-control" for="opacity">
+        <span>투명도</span>
+        <input id="opacity" type="range" min="30" max="100" step="1" value="96">
+      </label>
+      <div class="opacity-control scale-control">
+        <label for="scale">크기</label>
+        <input id="scale" type="range" min="50" max="200" step="1" value="100">
+        <output id="scale-value" for="scale">100%</output>
+        <button id="reset-scale" title="100%로 초기화">기본</button>
+      </div>
+      <div class="mode-setting" role="group" aria-label="표시 모드">
+        <button data-mode="battery">배터리</button>
+        <button data-mode="minimal">최소 정보</button>
+        <button data-mode="full">전체 정보</button>
+      </div>
+      <label class="setting-row">Windows 로그인 시 자동 실행<input id="startup" type="checkbox"></label>
+      <button id="display-settings" class="advanced-settings">표시할 항목 선택</button>
+      <button id="advanced-settings" class="advanced-settings">Home Assistant 설정</button>
+    </section>
+    <section id="devices" class="cards"></section>
+    <section id="home" class="home-section">
+      <div class="section-title"><span>HOME ASSISTANT</span><i id="ha-status"></i></div>
+      <div id="entities" class="entity-grid"></div>
+      <button id="setup-ha" class="setup hidden">Home Assistant 설정 열기</button>
+    </section>
+    <div id="lock-hint" class="lock-hint">CLICK-THROUGH · CTRL+SHIFT+O로 잠금 해제</div>
+    <footer><span id="clock"></span><span id="state">LOCAL · PRIVATE</span></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
