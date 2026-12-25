@@ -15,7 +15,9 @@ const models = {
 
 function parseBattery(raw) {
   if (raw <= 5) return { level: raw * 20, charging: false };
-  if (raw === 6) return { level: null, charging: true };
+  // The high nibble is the power state: 1 = charging, 2 = charged.
+  if (raw === 6 || raw >> 4 === 1) return { level: null, charging: true };
+  if (raw >= 0x20 && raw <= 0x25) return { level: (raw & 0x0f) * 20, charging: false };
   // Older pads report a voltage step instead of a 0-5 level.
   if (raw >= 90 && raw <= 130) {
     return { level: Math.round((Math.max(98, Math.min(114, raw)) - 98) / 16 * 100), charging: false };
@@ -30,13 +32,14 @@ function parseInfo(frame) {
 }
 
 // Space Station uses the same steps, but its 0 means that the level is not known yet.
+// It asks the pad only when the pad connects, so neither the level nor charging changes until the next connection.
 function fromStation({ type, connected, battery }) {
   const model = models[type];
   const { level, charging } = battery >= 1 && battery <= 6 ? parseBattery(battery) : { level: null, charging: false };
   return {
     name: model ? `Flydigi ${model}` : 'Flydigi 컨트롤러', genericName: !model, approximate: true, online: connected,
     level: connected ? level : null, charging: connected && charging,
-    ...(!connected ? { status: '연결 끊김' } : level === null && !charging && { status: '잔량 확인 중' })
+    status: !connected ? '연결 끊김' : charging ? '연결할 때 충전 중' : level === null ? '잔량 확인 중' : '연결할 때 잰 잔량'
   };
 }
 

@@ -69,6 +69,10 @@ test('Flydigi D-input info reply identifies Vader 4 Pro and its battery step', a
   assert.equal(parseInfo(frame).level, 80);
   frame[11] = 6;
   assert.deepEqual([parseInfo(frame).level, parseInfo(frame).charging], [null, true]);
+  frame[11] = 0x14;
+  assert.deepEqual([parseInfo(frame).level, parseInfo(frame).charging], [null, true]);
+  frame[11] = 0x25;
+  assert.deepEqual([parseInfo(frame).level, parseInfo(frame).charging], [100, false]);
   frame[15] = 0;
   assert.equal(parseInfo(frame), null);
   const dongle = { vendorId: 0x04b4, productId: 0x2412, usagePage: 0xffa0, path: 'x' };
@@ -105,6 +109,7 @@ test('Flydigi X-input mode reads the battery step from Space Station 4', async (
   const device = await read(1, 4);
   assert.deepEqual([device.id, device.name, device.level, device.online, device.charging],
     ['flydigi', 'Flydigi Vader 4 Pro', 80, true, false]);
+  assert.equal(device.status, '연결할 때 잰 잔량');
   assert.deepEqual([(await read(1, 6)).level, (await read(1, 6)).charging], [null, true]);
   assert.equal((await read(1, 0)).level, null);
   assert.deepEqual([(await read(0, 4)).online, (await read(0, 4)).level], [false, null]);
